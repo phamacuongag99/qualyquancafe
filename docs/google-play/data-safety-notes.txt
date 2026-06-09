@@ -1,0 +1,23 @@
+GỢI Ý KHAI BÁO DATA SAFETY (Google Play Console)
+==============================================
+
+Ứng dụng này KHÔNG thu thập dữ liệu gửi về máy chủ nhà phát triển.
+
+Khai báo gợi ý:
+- Does your app collect or share any of the required user data types?
+  → Chọn "No" nếu chỉ lưu cục bộ và không truyền ra ngoài thiết bị.
+
+Nếu Google yêu cầu khai báo dữ liệu xử lý trên thiết bị:
+- Loại: thông tin do người dùng nhập (tên quán, sản phẩm, giá...)
+- Mục đích: chức năng ứng dụng
+- Lưu trữ: trên thiết bị
+- Chia sẻ: Không
+- Mã hóa khi truyền: Không áp dụng (không truyền)
+- Người dùng có thể yêu cầu xóa: Có (xóa dữ liệu app / gỡ cài đặt)
+
+Quyền Android:
+- READ_MEDIA_IMAGES / Photos: chỉ khi người dùng thêm ảnh sản phẩm
+
+LƯU Ý:
+- Kiểm tra lại app.json: nếu có quyền RECORD_AUDIO không dùng, nên gỡ trước khi phát hành.
+- Điền email liên hệ thật vào privacy-policy.md trước khi đăng URL lên Play Console.

@@ -1,0 +1,34 @@
+Tính Tiền Quán Cafe — ứng dụng hỗ trợ tính tiền nhanh cho quán cà phê, trà sữa và F&B nhỏ.
+
+Ứng dụng giúp nhân viên tạo thực đơn, chọn món, tính tổng tiền và xem hóa đơn ngay trên điện thoại. Không cần internet, không cần đăng ký tài khoản.
+
+TÍNH NĂNG CHÍNH
+
+• Thực đơn theo danh mục: Coffee, Trà sữa, Đồ ăn và nhiều nhóm khác
+• Thêm, sửa, xóa danh mục và sản phẩm
+• Chọn món nhanh, điều chỉnh số lượng trực tiếp trên thẻ sản phẩm
+• Tự động tính tổng tiền theo định dạng Việt Nam (VD: 35.000đ)
+• Xem hóa đơn với thông tin cửa hàng
+• Thống kê số món đã bán và tổng tiền thu được
+• Tìm kiếm sản phẩm theo tên
+• Thêm hình ảnh sản phẩm (tùy chọn)
+• Cài đặt thông tin quán: tên, địa chỉ, số điện thoại, chân hóa đơn
+
+PHÙ HỢP CHO
+
+• Nhân viên phục vụ, thu ngân
+• Quán cà phê, trà sữa, quán ăn nhỏ
+• Cửa hàng cần công cụ tính tiền đơn giản, không phức tạp
+
+ĐIỂM NỔI BẬT
+
+• Hoạt động offline — dữ liệu lưu trên thiết bị
+• Giao diện gọn, nút bấm lớn, dễ dùng một tay
+• Không tích hợp thanh toán trực tuyến
+• Không yêu cầu đăng nhập
+
+LƯU Ý
+
+Ứng dụng là công cụ hỗ trợ tính tiền và in/xem hóa đơn trên màn hình. Đây không phải hệ thống POS đám mây, không quản lý kho hàng và không thay thế phần mềm kế toán chuyên nghiệp.
+
+Quyền riêng tư: dữ liệu bạn nhập được lưu cục bộ trên thiết bị. Xem Chính sách quyền riêng tư để biết thêm chi tiết.

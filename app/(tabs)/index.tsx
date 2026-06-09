@@ -1,98 +1,220 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import { useRouter } from 'expo-router';
+import { useCallback, useMemo, useState } from 'react';
+import {
+  ActivityIndicator,
+  FlatList,
+  SectionList,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { HelloWave } from '@/components/hello-wave';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Link } from 'expo-router';
+import { BillFooter } from '@/components/BillFooter';
+import { CategoryBar } from '@/components/CategoryBar';
+import { ProductCard } from '@/components/ProductCard';
+import { SearchBar } from '@/components/SearchBar';
+import { Colors, FontSize, Spacing } from '@/constants/theme';
+import { useApp } from '@/context/AppContext';
+import type { Product } from '@/types';
 
-export default function HomeScreen() {
+type ProductSection = {
+  title: string;
+  data: Product[];
+};
+
+export default function MenuScreen() {
+  const router = useRouter();
+  const {
+    categories,
+    products,
+    order,
+    isLoading,
+    addToOrder,
+    increaseQuantity,
+    decreaseQuantity,
+    confirmSale,
+  } = useApp();
+
+  const [search, setSearch] = useState('');
+  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+
+  const searchFilteredProducts = useMemo(() => {
+    if (!search.trim()) return products;
+    const q = search.trim().toLowerCase();
+    return products.filter((p) => p.name.toLowerCase().includes(q));
+  }, [products, search]);
+
+  const groupedSections = useMemo((): ProductSection[] => {
+    const sortedCategories = [...categories].sort((a, b) => a.order - b.order);
+    return sortedCategories
+      .map((cat) => ({
+        title: cat.name,
+        data: searchFilteredProducts.filter((p) => p.categoryId === cat.id),
+      }))
+      .filter((section) => section.data.length > 0);
+  }, [categories, searchFilteredProducts]);
+
+  const categoryProducts = useMemo(() => {
+    if (!selectedCategory) return [];
+    return searchFilteredProducts.filter((p) => p.categoryId === selectedCategory);
+  }, [searchFilteredProducts, selectedCategory]);
+
+  const orderDetails = useMemo(() => {
+    return order
+      .map((item) => {
+        const product = products.find((p) => p.id === item.productId);
+        if (!product) return null;
+        return { ...item, product };
+      })
+      .filter(Boolean) as { productId: string; quantity: number; product: (typeof products)[0] }[];
+  }, [order, products]);
+
+  const orderQuantityMap = useMemo(() => {
+    const map: Record<string, number> = {};
+    order.forEach((item) => {
+      map[item.productId] = item.quantity;
+    });
+    return map;
+  }, [order]);
+
+  const totalQuantity = orderDetails.reduce((sum, item) => sum + item.quantity, 0);
+  const subtotal = orderDetails.reduce(
+    (sum, item) => sum + item.product.price * item.quantity,
+    0
+  );
+
+  const handleAdd = (productId: string) => addToOrder(productId);
+  const handleIncrease = (productId: string) => increaseQuantity(productId);
+  const handleDecrease = (productId: string) => decreaseQuantity(productId);
+
+  const renderProduct = useCallback(
+    ({ item }: { item: Product }) => (
+      <ProductCard
+        product={item}
+        quantity={orderQuantityMap[item.id] ?? 0}
+        onAdd={() => handleAdd(item.id)}
+        onIncrease={() => handleIncrease(item.id)}
+        onDecrease={() => handleDecrease(item.id)}
+      />
+    ),
+    [orderQuantityMap]
+  );
+
+  const renderSectionHeader = useCallback(
+    ({ section }: { section: ProductSection }) => (
+      <Text style={styles.sectionHeader}>{section.title}</Text>
+    ),
+    []
+  );
+
+  const emptyComponent = (
+    <View style={styles.empty}>
+      <Text style={styles.emptyText}>
+        {products.length === 0
+          ? 'Chưa có sản phẩm.\nVào tab Quản lý để thêm.'
+          : 'Không tìm thấy sản phẩm.'}
+      </Text>
+    </View>
+  );
+
+  if (isLoading) {
+    return (
+      <View style={styles.loading}>
+        <ActivityIndicator size="large" color={Colors.primary} />
+      </View>
+    );
+  }
+
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
+    <SafeAreaView style={styles.container} edges={['top']}>
+      <View style={styles.header}>
+        <Text style={styles.title}>Thực đơn</Text>
+        <SearchBar value={search} onChangeText={setSearch} />
+        <CategoryBar
+          categories={categories}
+          selectedId={selectedCategory}
+          onSelect={setSelectedCategory}
         />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <Link href="/modal">
-          <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-          </Link.Trigger>
-          <Link.Preview />
-          <Link.Menu>
-            <Link.MenuAction title="Action" icon="cube" onPress={() => alert('Action pressed')} />
-            <Link.MenuAction
-              title="Share"
-              icon="square.and.arrow.up"
-              onPress={() => alert('Share pressed')}
-            />
-            <Link.Menu title="More" icon="ellipsis">
-              <Link.MenuAction
-                title="Delete"
-                icon="trash"
-                destructive
-                onPress={() => alert('Delete pressed')}
-              />
-            </Link.Menu>
-          </Link.Menu>
-        </Link>
+      </View>
 
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+      {selectedCategory === null ? (
+        <SectionList
+          sections={groupedSections}
+          keyExtractor={(item) => item.id}
+          style={styles.productList}
+          contentContainerStyle={styles.productListContent}
+          stickySectionHeadersEnabled={false}
+          renderSectionHeader={renderSectionHeader}
+          renderItem={renderProduct}
+          ListEmptyComponent={emptyComponent}
+        />
+      ) : (
+        <FlatList
+          data={categoryProducts}
+          keyExtractor={(item) => item.id}
+          style={styles.productList}
+          contentContainerStyle={styles.productListContent}
+          renderItem={renderProduct}
+          ListEmptyComponent={emptyComponent}
+        />
+      )}
+
+      <BillFooter
+        totalQuantity={totalQuantity}
+        subtotal={subtotal}
+        onViewBill={() => {
+          if (confirmSale()) router.push('/bill');
+        }}
+      />
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  titleContainer: {
-    flexDirection: 'row',
+  container: {
+    flex: 1,
+    backgroundColor: Colors.background,
+  },
+  loading: {
+    flex: 1,
     alignItems: 'center',
-    gap: 8,
+    justifyContent: 'center',
+    backgroundColor: Colors.background,
   },
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
+  header: {
+    paddingHorizontal: Spacing.md,
+    paddingTop: Spacing.sm,
   },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
+  title: {
+    fontSize: FontSize.title,
+    fontWeight: '800',
+    color: Colors.primary,
+    marginBottom: Spacing.md,
+  },
+  productList: {
+    flex: 1,
+  },
+  productListContent: {
+    paddingHorizontal: Spacing.md,
+    paddingBottom: Spacing.sm,
+    flexGrow: 1,
+  },
+  sectionHeader: {
+    fontSize: FontSize.lg,
+    fontWeight: '700',
+    color: Colors.primary,
+    marginTop: Spacing.md,
+    marginBottom: Spacing.sm,
+  },
+  empty: {
+    alignItems: 'center',
+    paddingVertical: Spacing.xl * 2,
+  },
+  emptyText: {
+    fontSize: FontSize.md,
+    color: Colors.textLight,
+    textAlign: 'center',
+    lineHeight: 24,
   },
 });
